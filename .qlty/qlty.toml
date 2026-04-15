@@ -1,0 +1,69 @@
+# This configuration was generated with the setup-qlty-toml skill.
+# For reference: https://docs.qlty.sh/qlty-toml
+config_version = "0"
+
+exclude_patterns = [
+  "**/Pods/**",
+  "**/.build/**",
+  "**/DerivedData/**",
+  "**/Alamofire.xcodeproj/**",
+  "**/Alamofire.xcworkspace/**",
+  "**/*.xcscheme",
+  "**/Example/iOS Example.xcodeproj/**",
+]
+
+test_patterns = [
+  "**/Tests/**",
+  "**/*Tests.swift",
+  "**/*Test.swift",
+]
+
+[smells]
+mode = "comment"
+
+# Required — points to the built-in Qlty plugin registry.
+[[source]]
+name = "default"
+default = true
+
+# Swift linter — pinned to 0.54.0 for compatibility with project's Swift 6 config
+[[plugin]]
+name = "swiftlint"
+version = "0.54.0"
+mode = "comment"
+
+# Swift formatter — uses the existing .swiftformat config
+[[plugin]]
+name = "swiftformat"
+mode = "comment"
+config_files = [".swiftformat"]
+
+# Security scanners
+[[plugin]]
+name = "trufflehog"
+mode = "block"
+
+# Cross-language tools
+[[plugin]]
+name = "markdownlint"
+mode = "comment"
+
+[[plugin]]
+name = "actionlint"
+mode = "comment"
+
+# Downgrade swiftlint's line_length rule from error to warning — Alamofire has
+# many long lines in complex networking code (URLSession callbacks, multipart
+# encoding) that are intentional and well-documented style choices.
+[[triage]]
+plugins = ["swiftlint"]
+rules = ["line_length"]
+levels = ["error"]
+set.level = "warning"
+
+# Exclude swiftlint from the Tests/Resources directory — it contains binary
+# certificate fixtures and data files that are not Swift source and should not
+# be linted.
+[[exclude]]
+plugins = ["swiftlint"]
+file_patterns = ["Tests/Resources/**"]
